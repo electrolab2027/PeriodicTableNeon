@@ -1,0 +1,132 @@
+<!DOCTYPE html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Διαδραστικός Περιοδικός Πίνακας</title>
+<meta name="author" content="Αχιλλέας - Παναγιώτης Σίμος"><meta name="copyright" content="© 2026 Αχιλλέας - Παναγιώτης Σίμος">
+<meta name="theme-color" content="#080b16"><meta name="description" content="Διαδραστικός περιοδικός πίνακας με 3D μοντέλο ατόμου, κατανομή s-p-d-f και φάσματα εκπομπής. © 2026 Αχιλλέας - Παναγιώτης Σίμος">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Περιοδικός">
+<style>
+:root{--tx:#e8ecf7;--mu:#8e99b8;--bd:rgba(255,255,255,.14);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--tx);background:radial-gradient(1200px 700px at 20% -10%,#1b2a55 0,transparent 60%),radial-gradient(900px 600px at 100% 10%,#3a1b55 0,transparent 55%),#080b16;min-height:100vh}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 16px 6px}
+h1{font-size:clamp(18px,3vw,26px);margin:0}h1 span{color:#4ade80;font-size:.6em;vertical-align:middle}
+#q{background:rgba(255,255,255,.08);border:1px solid var(--bd);color:var(--tx);border-radius:10px;padding:9px 12px;min-width:220px;font-size:14px;backdrop-filter:blur(10px)}
+#leg{display:flex;flex-wrap:wrap;gap:6px;padding:6px 16px}
+#leg button{background:rgba(255,255,255,.06);border:1px solid var(--bd);color:var(--tx);border-radius:20px;padding:4px 10px;font-size:12px;cursor:pointer}
+#leg button.on{background:rgba(255,255,255,.2)}#leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+#wrap{overflow-x:auto;padding:8px 16px 16px}
+#grid{display:grid;grid-template-columns:repeat(18,minmax(44px,1fr));grid-template-rows:repeat(7,auto) 14px repeat(2,auto);gap:3px;min-width:860px;max-width:1300px;margin:auto}
+.el{--c:#999;background:color-mix(in srgb,var(--c) 20%,#10162a);border:1px solid color-mix(in srgb,var(--c) 65%,transparent);color:var(--tx);border-radius:7px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1px;min-width:0;cursor:pointer;transition:transform .15s,box-shadow .15s,opacity .25s;font-family:inherit}
+.el:hover{transform:scale(1.3);z-index:5;box-shadow:0 0 20px var(--c)}
+.el i{font-style:normal;font-size:9px;color:var(--mu);align-self:flex-start;margin-left:4px;line-height:1}
+.el b{font-size:clamp(14px,1.7vw,20px);color:var(--c);line-height:1.1}
+.el small{font-size:7px;color:var(--tx);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.el u{text-decoration:none;font-size:7px;color:var(--mu)}
+.el.dim{opacity:.12}.ph{border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--mu);border:1px dashed var(--bd)}
+#hv{grid-area:1/3/4/13;background:rgba(255,255,255,.05);border:1px solid var(--bd);border-radius:12px;backdrop-filter:blur(12px);padding:10px 16px;display:flex;gap:16px;align-items:center;min-height:100px}
+#hv .big{font-size:clamp(34px,5vw,58px);font-weight:700;line-height:1}#hv p{margin:2px 0;font-size:13px;color:var(--mu)}#hv h3{margin:0;font-size:18px}
+#gh{display:grid;grid-template-columns:repeat(18,minmax(44px,1fr));gap:3px;min-width:860px;max-width:1300px;margin:0 auto 4px}
+#gh div{text-align:center;font-size:clamp(10px,1.2vw,13px);font-weight:700;color:var(--mu);border-bottom:2px solid var(--bd);padding-bottom:3px;line-height:1.15;transition:color .2s,border-color .2s}
+#gh small{display:block;font-size:9px;font-weight:400;opacity:.7}
+#gh div.on{color:#fff;border-color:#4ade80;text-shadow:0 0 10px #4ade80}
+.li{display:inline-flex;align-items:center;gap:6px;margin-left:8px;background:#0a66c2;color:#fff;text-decoration:none;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:600}.li:hover{background:#1280e8}
+.cr{margin-bottom:6px;font-size:13px;color:var(--tx)}.cp a{color:#7cc0ff}
+footer{text-align:center;color:var(--mu);font-size:12px;padding:6px 16px 22px}
+#ov{position:fixed;inset:0;background:rgba(3,5,12,.8);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:12px;z-index:50}
+#ov.show{display:flex}
+.card{position:relative;width:min(1100px,100%);max-height:100%;overflow:auto;display:grid;grid-template-columns:1.05fr 1fr;background:rgba(18,24,48,.85);border:1px solid var(--bd);border-radius:18px;backdrop-filter:blur(18px)}
+@media(max-width:760px){.card{grid-template-columns:1fr}}
+.cv{position:relative;min-height:340px;background:radial-gradient(circle at 50% 50%,#16204a,#070a15 75%);border-radius:18px 0 0 18px}
+#c3{width:100%;height:100%;min-height:340px;display:block;touch-action:none;cursor:grab}
+.hint{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:11px;color:var(--mu)}
+.inf{padding:18px 20px}.inf h2{margin:0;font-size:26px}.inf h2 em{font-style:normal;font-size:.7em}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.tags span{background:rgba(255,255,255,.08);border-radius:8px;padding:4px 9px;font-size:12px}.tags b{color:#fff}
+.bar{display:flex;align-items:center;gap:8px;font-size:12px;margin:4px 0}.bar div{height:9px;border-radius:5px;transition:width .5s}.bar span{width:70px;color:var(--mu)}
+.cfg{font-family:ui-monospace,monospace;font-size:13px;line-height:1.7;word-break:break-word}
+h4{margin:14px 0 6px;font-size:13px;color:var(--mu);font-weight:600}
+#sp{width:100%;height:80px;border-radius:8px;display:block}
+#x,.nv{position:absolute;top:10px;background:rgba(255,255,255,.1);border:1px solid var(--bd);color:#fff;border-radius:50%;width:34px;height:34px;cursor:pointer;z-index:3;font-size:16px}
+#x{right:10px}#pv{right:92px}#nx{right:52px}
+.cp{font-size:11px;color:var(--mu);margin-top:14px;border-top:1px solid var(--bd);padding-top:8px}
+</style></head><body>
+<header><h1>Περιοδικός Πίνακας <span>● LIVE</span></h1><input id="q" placeholder="Αναζήτηση: όνομα, σύμβολο ή Z…" autocomplete="off"></header>
+<div id="leg"></div>
+<div id="wrap"><div id="gh"></div><div id="grid"><div id="hv"></div></div></div>
+<footer><div class="cr">© 2026 <b>Αχιλλέας - Παναγιώτης Σίμος</b> · Με επιφύλαξη παντός δικαιώματος <a class="li" href="https://www.linkedin.com/in/achilleas-panagiotis-simos-40a330382" target="_blank" rel="noopener noreferrer">in LinkedIn</a></div><div>118 στοιχεία (IUPAC) · ατομικά βάρη σε g/mol, [ ] = μαζικός αριθμός σταθερότερου ισοτόπου</div></footer>
+<div id="ov"><div class="card"><button id="x" aria-label="Κλείσιμο">✕</button><button class="nv" id="pv">‹</button><button class="nv" id="nx">›</button>
+<div class="cv"><canvas id="c3"></canvas><div class="hint">Σύρε για περιστροφή · <b style="color:#5aa9ff">s</b> <b style="color:#4ade80">p</b> <b style="color:#fbbf24">d</b> <b style="color:#f472b6">f</b> · κόκκινα=πρωτόνια, γκρι=νετρόνια</div></div>
+<div class="inf" id="inf"></div></div></div>
+<script src="three.min.js"></script>
+<script>
+const D="H,Υδρογόνο,1.008;He,Ήλιο,4.0026;Li,Λίθιο,6.94;Be,Βηρύλλιο,9.0122;B,Βόριο,10.81;C,Άνθρακας,12.011;N,Άζωτο,14.007;O,Οξυγόνο,15.999;F,Φθόριο,18.998;Ne,Νέον,20.180;Na,Νάτριο,22.990;Mg,Μαγνήσιο,24.305;Al,Αργίλιο,26.982;Si,Πυρίτιο,28.085;P,Φώσφορος,30.974;S,Θείο,32.06;Cl,Χλώριο,35.45;Ar,Αργό,39.948;K,Κάλιο,39.098;Ca,Ασβέστιο,40.078;Sc,Σκάνδιο,44.956;Ti,Τιτάνιο,47.867;V,Βανάδιο,50.942;Cr,Χρώμιο,51.996;Mn,Μαγγάνιο,54.938;Fe,Σίδηρος,55.845;Co,Κοβάλτιο,58.933;Ni,Νικέλιο,58.693;Cu,Χαλκός,63.546;Zn,Ψευδάργυρος,65.38;Ga,Γάλλιο,69.723;Ge,Γερμάνιο,72.630;As,Αρσενικό,74.922;Se,Σελήνιο,78.971;Br,Βρώμιο,79.904;Kr,Κρυπτό,83.798;Rb,Ρουβίδιο,85.468;Sr,Στρόντιο,87.62;Y,Ύττριο,88.906;Zr,Ζιρκόνιο,91.224;Nb,Νιόβιο,92.906;Mo,Μολυβδαίνιο,95.95;Tc,Τεχνήτιο,98;Ru,Ρουθήνιο,101.07;Rh,Ρόδιο,102.91;Pd,Παλλάδιο,106.42;Ag,Άργυρος,107.87;Cd,Κάδμιο,112.41;In,Ίνδιο,114.82;Sn,Κασσίτερος,118.71;Sb,Αντιμόνιο,121.76;Te,Τελλούριο,127.60;I,Ιώδιο,126.90;Xe,Ξένο,131.29;Cs,Καίσιο,132.91;Ba,Βάριο,137.33;La,Λανθάνιο,138.91;Ce,Δημήτριο,140.12;Pr,Πρασεοδύμιο,140.91;Nd,Νεοδύμιο,144.24;Pm,Προμήθιο,145;Sm,Σαμάριο,150.36;Eu,Ευρώπιο,151.96;Gd,Γαδολίνιο,157.25;Tb,Τέρβιο,158.93;Dy,Δυσπρόσιο,162.50;Ho,Όλμιο,164.93;Er,Έρβιο,167.26;Tm,Θούλιο,168.93;Yb,Υττέρβιο,173.05;Lu,Λουτέτιο,174.97;Hf,Άφνιο,178.49;Ta,Ταντάλιο,180.95;W,Βολφράμιο,183.84;Re,Ρήνιο,186.21;Os,Όσμιο,190.23;Ir,Ιρίδιο,192.22;Pt,Λευκόχρυσος,195.08;Au,Χρυσός,196.97;Hg,Υδράργυρος,200.59;Tl,Θάλλιο,204.38;Pb,Μόλυβδος,207.2;Bi,Βισμούθιο,208.98;Po,Πολώνιο,209;At,Αστατίνιο,210;Rn,Ραδόνιο,222;Fr,Φράγκιο,223;Ra,Ράδιο,226;Ac,Ακτίνιο,227;Th,Θόριο,232.04;Pa,Πρωτακτίνιο,231.04;U,Ουράνιο,238.03;Np,Νεπτούνιο,237;Pu,Πλουτώνιο,244;Am,Αμερίκιο,243;Cm,Κιούριο,247;Bk,Μπερκέλιο,247;Cf,Καλιφόρνιο,251;Es,Αϊνστάινιο,252;Fm,Φέρμιο,257;Md,Μεντελέβιο,258;No,Νομπέλιο,259;Lr,Λωρένσιο,266;Rf,Ραδερφόρδιο,267;Db,Ντούμπνιο,268;Sg,Σιμπόργκιο,269;Bh,Μπόριο,270;Hs,Χάσιο,277;Mt,Μάιτνέριο,278;Ds,Νταρμστάντιο,281;Rg,Ρεντγένιο,282;Cn,Κοπερνίκιο,285;Nh,Νιχόνιο,286;Fl,Φλερόβιο,289;Mc,Μοσκόβιο,290;Lv,Λιβερμόριο,293;Ts,Τενεσσίνη,294;Og,Ογκανέσιο,294".split(";").map(s=>s.split(","));
+const C={alk:["Αλκάλια","#ff5d73"],alke:["Αλκαλικές γαίες","#ff9f43"],tr:["Στοιχεία μετάπτωσης","#f6d365"],pos:["Μέταλλα p-block","#4fd1c5"],met:["Ημιμέταλλα","#9ae66e"],non:["Αμέταλλα","#5aa9ff"],hal:["Αλογόνα","#b794f6"],nob:["Ευγενή αέρια","#f783d6"],lan:["Λανθανίδες","#d4a373"],act:["Ακτινίδες","#8fa3bf"]};
+const K={alk:[3,11,19,37,55,87],alke:[4,12,20,38,56,88],nob:[2,10,18,36,54,86,118],hal:[9,17,35,53,85,117],met:[5,14,32,33,51,52],non:[1,6,7,8,15,16,34],pos:[13,31,49,50,81,82,83,84,113,114,115,116]};
+const cat=z=>{for(const k in K)if(K[k].includes(z))return k;return z>=57&&z<=71?"lan":z>=89&&z<=103?"act":"tr"};
+function pos(z){if(z==1)return[1,1];if(z==2)return[1,18];
+ const P=[[3,2],[11,3],[19,4],[37,5],[55,6],[87,7]];let a,p;for(const q of P)if(z>=q[0]){a=q[0];p=q[1]}
+ if(p<=3)return[p,z<a+2?z-a+1:z-a+11];if(p<=5)return[p,z-a+1];
+ const lo=p==6?57:89,hi=lo+14;if(z<a+2)return[p,z-a+1];if(z>=lo&&z<=hi)return[p+3,z-lo+3];return[p,z-hi+3]}
+const O="1s 2s 2p 3s 3p 4s 3d 4p 5s 4d 5p 6s 4f 5d 6p 7s 5f 6d 7p".split(" "),cap={s:2,p:6,d:10,f:14};
+const EX={24:{"4s":1,"3d":5},29:{"4s":1,"3d":10},41:{"5s":1,"4d":4},42:{"5s":1,"4d":5},44:{"5s":1,"4d":7},45:{"5s":1,"4d":8},46:{"5s":0,"4d":10},47:{"5s":1,"4d":10},57:{"4f":0,"5d":1},58:{"4f":1,"5d":1},64:{"4f":7,"5d":1},78:{"6s":1,"5d":9},79:{"6s":1,"5d":10},89:{"5f":0,"6d":1},90:{"5f":0,"6d":2},91:{"5f":2,"6d":1},92:{"5f":3,"6d":1},93:{"5f":4,"6d":1},96:{"5f":7,"6d":1},103:{"7p":1,"6d":0}};
+function conf(z){let r=z,c={};for(const o of O){const n=Math.min(r,cap[o[1]]);if(n>0){c[o]=n;r-=n}if(r<=0)break}
+ const e=EX[z];if(e)for(const k in e)c[k]=e[k];
+ return Object.keys(c).filter(o=>c[o]>0).map(o=>[o,c[o]]).sort((a,b)=>a[0][0]-b[0][0]||"spdf".indexOf(a[0][1])-"spdf".indexOf(b[0][1]))}
+const LC={s:"#5aa9ff",p:"#4ade80",d:"#fbbf24",f:"#f472b6"};
+const E={1:[410.2,434,486.1,656.3],2:[447.1,471.3,492.2,501.6,587.6,667.8],3:[460.3,610.4,670.8],10:[540.1,585.2,588.2,603,640.2,650.7,703.2],11:[568.8,589,589.6],12:[383.8,516.7,517.3,518.4],13:[394.4,396.2],18:[696.5,706.7,727.3,738.4],19:[404.4,404.7,766.5,769.9],20:[422.7,445.5,558.9,616.2,643.9],26:[372,374,382,404,438,527],29:[510.6,521.8,578.2],30:[468,472.2,481.1],31:[403.3,417.2],36:[427.4,431.9,436.3,557,587.1],37:[420.2,421.6],38:[460.7,640.8,650.5],48:[467.8,480,508.6,643.8],49:[410.2,451.1],54:[462.4,467.1,473.4,484.4,529.2,541.9],55:[455.5,459.3],56:[455.4,493.4,553.5,614.2,649.7],80:[404.7,435.8,546.1,577,579.1],81:[535],82:[405.8]};
+function wl(l){let r=0,g=0,b=0;if(l<440){r=(440-l)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=(510-l)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=(645-l)/65}else r=1;
+ const f=l<420?.4+.6*(l-380)/40:l>700?.4+.6*(750-l)/50:1;return[r,g,b].map(v=>Math.round(255*Math.pow(v*f,.8)))}
+function spec(cv,L){const w=cv.width=Math.max(300,cv.clientWidth*2),h=cv.height=160,x=cv.getContext("2d");x.fillStyle="#05070d";x.fillRect(0,0,w,h);
+ for(let i=0;i<w;i++){const[r,g,b]=wl(380+370*i/w);x.fillStyle=`rgba(${r},${g},${b},.13)`;x.fillRect(i,0,1,h-24)}
+ L.forEach(l=>{const px=(l-380)/370*w,[r,g,b]=wl(l);x.shadowColor=`rgb(${r},${g},${b})`;x.shadowBlur=14;x.fillStyle=`rgb(${r},${g},${b})`;x.fillRect(px-2,6,4,h-36)});
+ x.shadowBlur=0;x.fillStyle="#8e99b8";x.font="20px sans-serif";[400,500,600,700].forEach(n=>{const px=(n-380)/370*w;x.fillRect(px,h-24,1,6);x.fillText(n+" nm",px-24,h-2)})}
+const ms=z=>{const m=D[z-1][2];return(z==43||z==61||z>=84&&![90,91,92].includes(z))?"["+m+"]":m};
+const $=id=>document.getElementById(id),grid=$("grid"),hv=$("hv");let fil=null,qs="";
+function hov(z){const fb=(z>=57&&z<=71)||(z>=89&&z<=103),cc=pos(z)[1];[...$("gh").children].forEach((d,i)=>d.classList.toggle("on",!fb&&i+1==cc));const[s,n]=D[z-1],k=cat(z),c=C[k][1];hv.innerHTML=`<div class="big" style="color:${c}">${s}</div><div><h3>${z} · ${n}</h3><p>Ατομικό βάρος: <b style="color:#fff">${ms(z)}</b> g/mol</p><p>${C[k][0]} · ${conf(z).map(o=>o[0]+o[1]).join(" ").slice(-40)}</p></div>`}
+hv.innerHTML='<div><h3>Πέρασε το ποντίκι πάνω από ένα στοιχείο</h3><p>…ή πάτησέ το για 3D μοντέλο, δομή s-p-d-f και φάσμα εκπομπής.</p></div>';
+D.forEach((e,i)=>{const z=i+1,[r,c]=pos(z),k=cat(z),b=document.createElement("button");b.className="el";b.dataset.z=z;b.dataset.k=k;b.style.gridArea=r+"/"+c;b.style.setProperty("--c",C[k][1]);
+ b.innerHTML=`<i>${z}</i><b>${e[0]}</b><small>${e[1]}</small><u>${ms(z)}</u>`;b.onmouseenter=()=>hov(z);b.onclick=()=>openEl(z);grid.appendChild(b)});
+[[6,57,"57–71","lan"],[7,89,"89–103","act"]].forEach(a=>{const d=document.createElement("div");d.className="ph";d.style.gridArea=a[0]+"/3";d.style.color=C[a[3]][1];d.textContent=a[2];grid.appendChild(d)});
+const GL=["IA","IIA","IIIB","IVB","VB","VIB","VIIB","VIIIB","VIIIB","VIIIB","IB","IIB","IIIA","IVA","VA","VIA","VIIA","VIIIA"];
+$("gh").innerHTML=GL.map((g,i)=>`<div>${g}<small>${i+1}</small></div>`).join("");
+const lg=$("leg");Object.keys(C).forEach(k=>{const b=document.createElement("button");b.innerHTML=`<i style="background:${C[k][1]}"></i>${C[k][0]}`;b.onclick=()=>{fil=fil==k?null:k;[...lg.children].forEach(x=>x.classList.remove("on"));if(fil)b.classList.add("on");flt()};lg.appendChild(b)});
+const nrm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function flt(){document.querySelectorAll(".el").forEach(b=>{const z=+b.dataset.z,[s,n]=D[z-1];const okq=!qs||nrm(s)==qs||nrm(n).includes(qs)||String(z)==qs;b.classList.toggle("dim",!((!fil||b.dataset.k==fil)&&okq))})}
+$("q").oninput=e=>{qs=nrm(e.target.value.trim());flt()};
+$("q").onkeydown=e=>{if(e.key=="Enter"){const b=document.querySelector(".el:not(.dim)");if(b&&qs)openEl(+b.dataset.z)}};
+/* 3D */
+let R,S,Cm,G,cur=0,run=false,rings=[],drag=false,t0=0,lx=0,ly=0;
+function init3(){R=new THREE.WebGLRenderer({canvas:$("c3"),antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));S=new THREE.Scene();Cm=new THREE.PerspectiveCamera(45,1,.1,100);S.add(new THREE.AmbientLight(0xffffff,.7));const l=new THREE.PointLight(0xffffff,1.3);l.position.set(8,8,12);S.add(l);
+ const c=$("c3");c.onpointerdown=e=>{drag=true;lx=e.clientX;ly=e.clientY;c.setPointerCapture(e.pointerId)};c.onpointerup=()=>drag=false;
+ c.onpointermove=e=>{if(!drag)return;G.rotation.y+=(e.clientX-lx)*.01;G.rotation.x+=(e.clientY-ly)*.01;lx=e.clientX;ly=e.clientY}}
+function size(){const c=$("c3"),p=c.parentElement,w=p.clientWidth,h=Math.max(340,p.clientHeight);R.setSize(w,h,false);Cm.aspect=w/h;Cm.updateProjectionMatrix()}
+function build(z){if(G){S.remove(G)}G=new THREE.Group();S.add(G);rings=[];
+ const A=Math.round(+D[z-1][2]),n=Math.min(A,60),np=Math.max(1,Math.round(n*z/A)),rn=.2*Math.cbrt(n)+.08,sg=new THREE.SphereGeometry(.17,10,10);
+ const mp=new THREE.MeshStandardMaterial({color:0xff4d4d,emissive:0x550000}),mn=new THREE.MeshStandardMaterial({color:0xb8c2d6,emissive:0x1a2030});
+ for(let i=0;i<n;i++){const m=new THREE.Mesh(sg,i%Math.round(n/np||1)==0&&i/Math.round(n/np||1)<np?mp:mn),v=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(rn*Math.cbrt(Math.random()));m.position.copy(v);G.add(m)}
+ const es=new THREE.SphereGeometry(.1,10,10);let k=0,mx=2;
+ conf(z).forEach(([o,c])=>{const nn=+o[0],l="spdf".indexOf(o[1]),r=1.4+.62*(nn-1)+.14*l;mx=Math.max(mx,r);const col=new THREE.Color(LC[o[1]]);
+  const pv=new THREE.Group();pv.rotation.set((k*2.399)%Math.PI,(k*1.618)%Math.PI,0);const inn=new THREE.Group();
+  const pts=[];for(let i=0;i<=64;i++){const a=i/64*6.2832;pts.push(new THREE.Vector3(r*Math.cos(a),r*Math.sin(a),0))}
+  inn.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.3})));
+  for(let i=0;i<c;i++){const a=i/c*6.2832,m=new THREE.Mesh(es,new THREE.MeshBasicMaterial({color:col}));m.position.set(r*Math.cos(a),r*Math.sin(a),0);inn.add(m)}
+  inn.userData.s=(k%2?1:-1)*.9/Math.pow(nn,1.1);pv.add(inn);G.add(pv);rings.push(inn);k++});
+ Cm.position.z=mx*2.7+2}
+function loop(t){if(!run)return;requestAnimationFrame(loop);const dt=Math.min(.05,(t-t0)/1000);t0=t;rings.forEach(r=>r.rotation.z+=r.userData.s*dt*3);if(!drag)G.rotation.y+=.15*dt;R.render(S,Cm)}
+function openEl(z){cur=z;const[s,n,m]=D[z-1],k=cat(z),c=C[k][1],cf=conf(z),A=Math.round(+m),[r,col]=pos(z),fb=(z>=57&&z<=71)||(z>=89&&z<=103);
+ const sh={};cf.forEach(([o,e])=>sh[o[0]]=(sh[o[0]]||0)+e);const sp={s:0,p:0,d:0,f:0};cf.forEach(([o,e])=>sp[o[1]]+=e);
+ const L=E[z],lines=L||(()=>{let q=z*7919;const rn=()=>(q=q*16807%2147483647)/2147483647;return Array.from({length:4+z%4},()=>380+rn()*370)})();
+ $("inf").innerHTML=`<h2 style="color:${c}">${s} <em style="color:#fff">· ${n}</em></h2><div class="tags"><span>Z = <b>${z}</b></span><span>Ατομικό βάρος: <b>${ms(z)}</b> g/mol</span><span>${C[k][0]}</span><span>Περίοδος <b>${r>8?r-3:r}</b></span><span>Ομάδα <b>${fb?"f-block":col}</b></span></div>
+ <div class="tags"><span>Πρωτόνια <b>${z}</b></span><span>Ηλεκτρόνια <b>${z}</b></span><span>Νετρόνια (≈) <b>${A-z}</b></span></div>
+ <h4>Ηλεκτρονιακή δομή</h4><div class="cfg">${cf.map(([o,e])=>`<span style="color:${LC[o[1]]}">${o}<sup>${e}</sup></span>`).join(" ")}</div>
+ <div class="cfg" style="color:#8e99b8">Στιβάδες: ${Object.values(sh).join(" · ")}</div>
+ <h4>Κατανομή s · p · d · f</h4>${"spdf".split("").map(q=>`<div class="bar"><span>${q}: ${sp[q]} e⁻</span><div style="width:${sp[q]/z*100}%;background:${LC[q]}"></div></div>`).join("")}
+ <h4>Φάσμα εκπομπής (ορατό, 380–750 nm) — ${L?"χαρακτηριστικές γραμμές":"ενδεικτική προσομοίωση"}</h4><canvas id="sp"></canvas>
+ <div class="cfg" style="font-size:11px;color:#8e99b8">${L?lines.map(l=>l+" nm").join(" · "):"Δεν περιλαμβάνονται πειραματικές γραμμές για αυτό το στοιχείο· οι θέσεις είναι σχηματικές."}</div>
+ <div class="cp">© 2026 Αχιλλέας - Παναγιώτης Σίμος · Με επιφύλαξη παντός δικαιώματος · <a href="https://www.linkedin.com/in/achilleas-panagiotis-simos-40a330382" target="_blank" rel="noopener noreferrer">LinkedIn</a></div>`;
+ $("ov").classList.add("show");if(!R)init3();size();build(z);spec($("sp"),lines);if(!run){run=true;t0=performance.now();requestAnimationFrame(loop)}}
+const cl=()=>{$("ov").classList.remove("show");run=false};
+$("x").onclick=cl;$("ov").onclick=e=>{if(e.target.id=="ov")cl()};
+$("pv").onclick=()=>openEl(cur>1?cur-1:118);$("nx").onclick=()=>openEl(cur<118?cur+1:1);
+addEventListener("keydown",e=>{if(!$("ov").classList.contains("show"))return;if(e.key=="Escape")cl();if(e.key=="ArrowLeft")$("pv").click();if(e.key=="ArrowRight")$("nx").click()});
+addEventListener("resize",()=>{if(run)size()});
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script></body></html>
